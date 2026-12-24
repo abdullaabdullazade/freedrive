@@ -287,6 +287,11 @@ func (h *FileHandler) PermanentDelete(w http.ResponseWriter, r *http.Request) {
 // GetVersions handles GET /api/v1/files/{id}/versions
 func (h *FileHandler) GetVersions(w http.ResponseWriter, r *http.Request) {
 	fileID := chi.URLParam(r, "id")
+	userID := middleware.GetUserID(r.Context())
+	if _, err := h.fileService.Get(r.Context(), fileID, userID); err != nil {
+		writeError(w, "access denied", http.StatusForbidden)
+		return
+	}
 	versions, err := h.fileRepo.GetVersions(r.Context(), fileID)
 	if err != nil {
 		writeError(w, "failed to get versions", http.StatusInternalServerError)
